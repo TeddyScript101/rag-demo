@@ -189,10 +189,10 @@ export default function ChatApp({ chatId }: { chatId?: string }) {
       }
 
       const docNames = (res.headers.get("X-Document-Names") || "")
-        .split("\n")
+        .split("|")
         .filter(Boolean);
       const docTypesRaw = (res.headers.get("X-Document-Types") || "")
-        .split("\n")
+        .split("|")
         .filter(Boolean);
       const newTypeMap: Record<string, "pdf" | "md"> = {};
       docNames.forEach((n, i) => {

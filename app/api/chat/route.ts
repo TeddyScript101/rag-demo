@@ -1,10 +1,9 @@
 import Groq from "groq-sdk";
+import { GoogleGenerativeAIFetchError } from "@google/generative-ai";
 import { NextRequest } from "next/server";
-import fs from "fs";
 import path from "path";
-// Use /lib path to skip pdf-parse's test runner that loads on index.js import
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const pdfParse = require("pdf-parse/lib/pdf-parse.js");
+import { search } from "@/lib/vectorstore";
+import { notifyQuotaExceeded } from "@/lib/notify";
 
 export const runtime = "nodejs";
 
@@ -19,64 +18,53 @@ export async function POST(req: NextRequest) {
   if (!process.env.GROQ_API_KEY) {
     return new Response("api_key_missing", { status: 503 });
   }
-
-  // ─── STEP 1: RETRIEVAL ────────────────────────────────────────────────────
-  // Read all .md and .pdf files from /data as our "knowledge base".
-  //
-  // This is "in-context retrieval": the entire corpus is injected into the prompt.
-  // Works well for small document sets (< ~50 pages total).
-  //
-  // At scale, this step would instead:
-  //   1. Embed the user query → query vector
-  //   2. Run similarity search against a vector DB (Pinecone, pgvector, etc.)
-  //   3. Inject only the top-k most relevant chunks
-  // That avoids context window limits and reduces cost/latency.
-  const dataDir = path.join(process.cwd(), "data");
-  let files: string[];
-  try {
-    files = fs
-      .readdirSync(dataDir)
-      .filter((f) => f.endsWith(".md") || f.endsWith(".pdf"))
-      .sort();
-  } catch {
-    return new Response("Data directory not found", { status: 500 });
+  if (!process.env.GEMINI_API_KEY) {
+    return new Response("gemini_api_key_missing", { status: 503 });
   }
 
-  // 5 files × 6000 chars ≈ 7500 tokens context → ~12 requests per 100k daily quota.
-  // Covers resume summary + skills + full work experience comfortably.
-  const MAX_CHARS_PER_DOC = 6000;
+  // ─── STEP 1: RETRIEVAL ────────────────────────────────────────────────────
+  // Embed the query and run similarity search against a local vector DB
+  // (Vectra, file-backed, free) built from chunked /data files. Only the
+  // top-k most relevant chunks are injected into the prompt, instead of the
+  // entire corpus.
+  const dataDir = path.join(process.cwd(), "data");
+  const TOP_K = 6;
 
-  let documents: { name: string; content: string }[];
+  let chunks;
   try {
-    documents = await Promise.all(
-      files.map(async (filename) => {
-        const filepath = path.join(dataDir, filename);
-        const name = filename.replace(/\.(md|pdf)$/, "");
-        let content: string;
-        if (filename.endsWith(".pdf")) {
-          const buffer = fs.readFileSync(filepath);
-          const { text } = await pdfParse(buffer);
-          content = text as string;
-        } else {
-          content = fs.readFileSync(filepath, "utf-8");
-        }
-        return { name, content: content.slice(0, MAX_CHARS_PER_DOC) };
-      })
-    );
+    chunks = await search(dataDir, message, TOP_K);
   } catch (err) {
+    if (err instanceof GoogleGenerativeAIFetchError && err.status === 429) {
+      notifyQuotaExceeded("gemini");
+      return new Response("quota_exceeded", { status: 429 });
+    }
     return new Response(
-      `Failed to load documents: ${err instanceof Error ? err.message : String(err)}`,
+      `Retrieval failed: ${err instanceof Error ? err.message : String(err)}`,
       { status: 500 }
     );
   }
 
+  // Assign citation ids by first-appearance order of the source document, so
+  // [1], [2]... only cover documents actually retrieved for this query.
+  const documents: { name: string; type: "md" | "pdf" }[] = [];
+  const docIdByName = new Map<string, number>();
+  for (const chunk of chunks) {
+    if (!docIdByName.has(chunk.docName)) {
+      docIdByName.set(chunk.docName, documents.length + 1);
+      documents.push({ name: chunk.docName, type: chunk.docType });
+    }
+  }
+
   // ─── STEP 2: AUGMENTATION ────────────────────────────────────────────────
-  // Inject retrieved documents into the system prompt as numbered context blocks.
+  // Inject retrieved chunks into the system prompt as numbered context blocks.
   // The model cites them as [1], [2], etc., enabling source attribution in the UI.
   // XML tags signal metadata to the model — it reads the content but
   // won't reproduce the tag format verbatim in responses.
-  const context = documents
-    .map((doc, i) => `<source id="${i + 1}">\n${doc.content}\n</source>`)
+  const context = chunks
+    .map(
+      (chunk) =>
+        `<source id="${docIdByName.get(chunk.docName)}">\n${chunk.text}\n</source>`
+    )
     .join("\n\n");
 
   const citationRule = `CITATION RULES (mandatory):
@@ -109,6 +97,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     if (err instanceof Groq.APIError && err.status === 429) {
+      notifyQuotaExceeded("groq");
       return new Response("quota_exceeded", { status: 429 });
     }
     return new Response(
@@ -119,8 +108,8 @@ export async function POST(req: NextRequest) {
 
   // Pass document order to the frontend so [1], [2] citations can be mapped
   // to human-readable filenames in the "Sources" panel.
-  const docNames = documents.map((d) => d.name).join("\n");
-  const docTypes = files.map((f) => (f.endsWith(".pdf") ? "pdf" : "md")).join("\n");
+  const docNames = documents.map((d) => d.name).join("|");
+  const docTypes = documents.map((d) => d.type).join("|");
 
   // DeepSeek R1 emits a <think>...</think> block before the answer.
   // Track state to strip it out so only the final answer reaches the UI.
