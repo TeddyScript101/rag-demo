@@ -2,6 +2,10 @@
 
 A RESTful backend for the BeanWorks coffee shop, built with **.NET 10** and **Entity Framework Core**. Covers product catalogue, user authentication, membership tiers, shopping cart orders, and account management.
 
+**Live demo:** https://dotnetcoffeeshopbackend.onrender.com/scalar/#tag/health
+
+![BeanWorks API — Scalar docs](/coffee-shop-backend.png)
+
 ## Tech Stack
 
 | Layer | Technology |

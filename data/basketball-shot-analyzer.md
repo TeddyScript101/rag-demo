@@ -2,6 +2,10 @@
 
 A full-stack computer vision SaaS platform for analyzing basketball shooting mechanics. Upload a short clip, get biomechanical metrics, pose visualization, and coaching feedback instantly.
 
+**Live demo:** https://teddyscript101.github.io/basketball-shot-analyzer/demo
+
+![ShotIQ pose analysis](/basketball-shot-analyzer.jpg)
+
 ## Architecture
 
 ```mermaid

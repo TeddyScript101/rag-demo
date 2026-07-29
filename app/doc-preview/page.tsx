@@ -92,6 +92,16 @@ const components: Components = {
       </td>
     );
   },
+  img(props) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return (
+      <img
+        {...props}
+        alt={props.alt ?? ""}
+        className="max-w-[560px] w-full rounded-lg border border-slate-800 my-4"
+      />
+    );
+  },
 };
 
 function MarkdownPreview() {

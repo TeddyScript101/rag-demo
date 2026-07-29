@@ -15,6 +15,15 @@ const DEMO_DOC_TYPE_MAP: Record<string, "pdf" | "md"> = {
   "coffee-shop-frontend": "md",
 };
 
+const DEMO_URLS: Record<string, string> = {
+  "portfolio-site": "https://teddyyee-portfolio.vercel.app/",
+  "coffee-shop-frontend": "https://teddyyee-coffee-shop-frontend.vercel.app/",
+  "coffee-shop-backend": "https://dotnetcoffeeshopbackend.onrender.com/scalar/#tag/health",
+  "basketball-shot-analyzer": "https://teddyscript101.github.io/basketball-shot-analyzer/demo",
+  "3d-city-showcase": "https://3d-city-showcase.vercel.app/",
+  "rag-demo-portfolio-chatbot": "https://rag-demo-qnrx.vercel.app/",
+};
+
 const DEMO_MESSAGES: Message[] = [
   {
     role: "user",
@@ -77,11 +86,15 @@ Strong technical alignment across every core requirement. The computer vision bo
   },
 ];
 
-const SUGGESTIONS = [
-  "What frontend technologies has Teddy worked with?",
-  "Describe the architecture of the Basketball Shot Analyzer",
-  "What is Teddy's most impactful achievement at Vision Verse?",
-  "What databases and backend technologies has Teddy used?",
+const SUGGESTIONS: { category: string; q: string }[] = [
+  { category: "Skills", q: "What frontend technologies has Teddy worked with?" },
+  { category: "Skills", q: "What databases and backend technologies has Teddy used?" },
+  { category: "Skills", q: "What is Teddy's most impactful achievement at MIDLAND HKP SERVICES?" },
+  { category: "Skills", q: "What did Teddy build during his internship at Vision Verse?" },
+  { category: "Projects", q: "Describe the architecture of the Basketball Shot Analyzer" },
+  { category: "Projects", q: "How does the RAG demo's retrieval pipeline work?" },
+  { category: "Projects", q: "What tech stack powers the Coffee Shop backend?" },
+  { category: "Projects", q: "Tell me about the 3D City Showcase project" },
 ];
 
 interface Source {
@@ -317,17 +330,37 @@ export default function ChatApp({ chatId }: { chatId?: string }) {
                   </div>
 
                   {mode === "qa" && (
-                    <div className="grid grid-cols-2 gap-2 max-w-2xl mx-auto">
-                      {SUGGESTIONS.map((q) => (
-                        <button
-                          key={q}
-                          onClick={() => send(q)}
-                          disabled={isStreaming}
-                          className="text-left px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs hover:border-blue-500 hover:text-white hover:bg-slate-800 transition-colors disabled:opacity-40"
-                        >
-                          {q}
-                        </button>
-                      ))}
+                    <div className="max-w-2xl mx-auto space-y-5">
+                      {["Skills", "Projects"].map((category) => {
+                        const items = SUGGESTIONS.filter((s) => s.category === category);
+                        return (
+                          <div key={category}>
+                            <div className="flex items-center gap-2 mb-2 px-0.5">
+                              <span className="text-[10px] font-medium text-slate-600 uppercase tracking-wider">
+                                Ask about {category}
+                              </span>
+                              <span className="h-px flex-1 bg-slate-800" />
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              {items.map(({ q }) => (
+                                <button
+                                  key={q}
+                                  onClick={() => send(q)}
+                                  disabled={isStreaming}
+                                  className="group text-left px-3.5 py-3 rounded-xl bg-slate-900/70 border border-slate-800 text-slate-300 text-xs hover:border-blue-500/60 hover:bg-slate-800/80 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-950/40 transition-all disabled:opacity-40 disabled:hover:translate-y-0 flex items-start gap-2.5"
+                                >
+                                  <span className="flex-1 group-hover:text-white transition-colors">
+                                    {q}
+                                  </span>
+                                  <span className="text-blue-400 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all flex-shrink-0">
+                                    →
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -377,27 +410,41 @@ export default function ChatApp({ chatId }: { chatId?: string }) {
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                           {msg.sources.map(({ index, name }) => (
-                            <button
-                              key={index}
-                              onClick={() => {
-                                if (activeDoc === name) {
-                                  setActiveDoc(null);
-                                } else {
-                                  setActiveDoc(name);
-                                  setActiveDocType(docTypeMap[name] ?? "md");
-                                }
-                              }}
-                              className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border transition-colors ${
-                                activeDoc === name
-                                  ? "bg-blue-600 border-blue-500 text-white"
-                                  : "bg-slate-900 border-slate-700 text-slate-400 hover:border-blue-500 hover:text-slate-200"
-                              }`}
-                            >
-                              <span className="font-mono font-semibold">
-                                [{index}]
-                              </span>
-                              {name}
-                            </button>
+                            <div key={index} className="inline-flex items-center">
+                              <button
+                                onClick={() => {
+                                  if (activeDoc === name) {
+                                    setActiveDoc(null);
+                                  } else {
+                                    setActiveDoc(name);
+                                    setActiveDocType(docTypeMap[name] ?? "md");
+                                  }
+                                }}
+                                className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1 border transition-colors ${
+                                  DEMO_URLS[name] ? "rounded-l-full" : "rounded-full"
+                                } ${
+                                  activeDoc === name
+                                    ? "bg-blue-600 border-blue-500 text-white"
+                                    : "bg-slate-900 border-slate-700 text-slate-400 hover:border-blue-500 hover:text-slate-200"
+                                }`}
+                              >
+                                <span className="font-mono font-semibold">
+                                  [{index}]
+                                </span>
+                                {name}
+                              </button>
+                              {DEMO_URLS[name] && (
+                                <a
+                                  href={DEMO_URLS[name]}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={`Open ${name} demo`}
+                                  className="inline-flex items-center text-xs px-2 py-1 rounded-r-full border border-l-0 border-slate-700 bg-slate-900 text-slate-400 hover:border-blue-500 hover:text-blue-400 transition-colors"
+                                >
+                                  ↗
+                                </a>
+                              )}
+                            </div>
                           ))}
                         </div>
                       </div>

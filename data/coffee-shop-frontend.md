@@ -2,6 +2,10 @@
 
 React SPA for the CoffeeShop e-commerce platform. Japanese minimalist (Muji-inspired) design system built with Tailwind CSS v4.
 
+**Live demo:** https://teddyyee-coffee-shop-frontend.vercel.app/
+
+![CoffeeShop frontend](/coffee-shop-frontend.png)
+
 ## Tech Stack
 
 | Layer | Library |

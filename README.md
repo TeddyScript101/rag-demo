@@ -62,11 +62,12 @@ Edit the files in `/data/` — replace the placeholder content with your real in
 
 | File | What to write |
 |---|---|
-| `resume.md` | Your resume/CV in markdown |
-| `project-secureshift.md` | Tech stack, challenges, outcomes for SecureShift |
-| `project-micromomentum.md` | Tech stack, challenges, outcomes for MicroMomentum |
+| `0-resume.pdf` | Your resume/CV (PDF) |
+| `basketball-shot-analyzer.md` | Tech stack, challenges, outcomes for this project |
+| `coffee-shop-backend.md` | Tech stack, challenges, outcomes for the backend |
+| `coffee-shop-frontend.md` | Tech stack, challenges, outcomes for the frontend |
 
-You can add more `.md` files — run `npm run build:index` afterwards to embed them.
+`/data` accepts both `.md` and `.pdf` files. You can add or remove files freely — run `npm run build:index` afterwards to re-embed them.
 
 ### 4. Build the vector index
 
