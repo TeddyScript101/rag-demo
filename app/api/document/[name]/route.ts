@@ -6,11 +6,12 @@ export const runtime = "nodejs";
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { name: string } }
+  { params }: { params: Promise<{ name: string }> }
 ) {
+  const { name } = await params;
   const dataDir = path.join(process.cwd(), "data");
   // Prevent path traversal attacks
-  const safeName = path.basename(params.name);
+  const safeName = path.basename(name);
 
   const candidates: [string, string][] = [
     [`${safeName}.pdf`, "application/pdf"],
