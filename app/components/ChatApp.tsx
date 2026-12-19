@@ -263,7 +263,7 @@ export default function ChatApp({ chatId }: { chatId?: string }) {
               Teddy&apos;s AI Portfolio
             </h1>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              RAG demo &middot; in-context retrieval &middot; Llama 3.3 70B via Groq
+              RAG demo &middot; in-context retrieval &middot; GPT-OSS 120B via Groq
               {chatId && (
                 <span className="ml-2 font-mono text-slate-700">{chatId}</span>
               )}
