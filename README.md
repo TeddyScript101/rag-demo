@@ -26,7 +26,7 @@ User query
                    as numbered context blocks ([1], [2], ...)
     │
     ▼
-[3] GENERATION   — Groq (Llama 3.3 70B) streams a response, citing
+[3] GENERATION   — Groq (GPT-OSS 120B) streams a response, citing
                    sources as [1] [2]
     │
     ▼

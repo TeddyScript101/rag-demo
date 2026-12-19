@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       : `You are a technical recruiter. Analyze the job description using ONLY Teddy's background in the numbered documents below. Do not use outside knowledge.\n\n${citationRule}\n\nFormat your response as:\n✅ **Matching skills & experience**\n⚠️ **Potential gaps**\n📊 **Overall match score**: X/10\n\nDocuments:\n${context}`;
 
   // ─── STEP 3: GENERATION ──────────────────────────────────────────────────
-  // Stream the response from Groq (llama-3.3-70b). Streaming lets the frontend
+  // Stream the response from Groq (gpt-oss-120b). Streaming lets the frontend
   // render tokens progressively (ChatGPT-style) rather than waiting for the
   // full response.
   const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
   let result;
   try {
     result = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: message },
