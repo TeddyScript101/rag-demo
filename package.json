@@ -13,10 +13,10 @@
     "@tailwindcss/typography": "^0.5.20",
     "groq-sdk": "^1.2.1",
     "mermaid": "^11.15.0",
-    "next": "^14.2.20",
+    "next": "^15.5.31",
     "pdf-parse": "^1.1.4",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "vectra": "^0.15.0"
@@ -24,12 +24,15 @@
   "devDependencies": {
     "@types/node": "^20",
     "@types/pdf-parse": "^1.1.5",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10",
-    "postcss": "^8",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3",
     "tsx": "^4.23.1",
     "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "$postcss"
   }
 }
